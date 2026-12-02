@@ -3,7 +3,7 @@ import { parseText, importFile, guessGender } from './guests.js';
 import { render, layoutFor, STATUS, registerFont, forgetImage } from './render.js';
 import { createEditor } from './editor.js';
 import { createFixer } from './fixer.js';
-import { BUILTIN, BUILTIN_VERSION } from './builtin.js';
+import { BUILTIN, BUILTIN_VERSION, BACKGROUNDS } from './builtin.js';
 import { $, $$, h, uid, toast, downloadBlob, safeName, canvasToBlob, loadJSZip, plural } from './dom.js';
 
 const state = { guests: [], groups: [], templates: [], results: [], fonts: [] };
@@ -380,11 +380,45 @@ function renderCatalog() {
   );
   const missing = BUILTIN.filter((b) => !tplById(b.id));
   $('#restoreTpl').hidden = !missing.length;
+  renderDesigns();
+}
+
+// ---------- Design (background) of the ready-made templates ----------
+const builtinTemplates = () => state.templates.filter((t) => t.builtin);
+
+/** The background most ready-made templates use right now. */
+function activeDesign() {
+  const counts = new Map();
+  for (const t of builtinTemplates()) counts.set(t.imageKey, (counts.get(t.imageKey) || 0) + 1);
+  let best = BACKGROUNDS[0].key, n = 0;
+  for (const [key, c] of counts) if (c > n) { best = key; n = c; }
+  return best;
+}
+
+function renderDesigns() {
+  const wrap = $('#designs');
+  wrap.hidden = !builtinTemplates().length;
+  if (wrap.hidden) return;
+  const active = activeDesign();
+  $('#designRow').replaceChildren(...BACKGROUNDS.map((b) =>
+    h('button', { class: 'design' + (b.key === active ? ' is-active' : ''), type: 'button', 'aria-pressed': b.key === active, onclick: () => setDesign(b) },
+      h('img', { src: b.thumb, alt: '' }), h('span', { text: b.title })),
+  ));
+}
+
+function setDesign(b) {
+  const list = builtinTemplates();
+  if (list.every((t) => t.imageKey === b.key)) return;
+  for (const t of list) t.imageKey = b.key;
+  save();
+  renderCatalog();
+  toast(`Оформление «${b.title}» — для всех готовых шаблонов`);
 }
 
 $('#restoreTpl').addEventListener('click', () => {
   const missing = BUILTIN.filter((b) => !tplById(b.id));
-  state.templates.push(...structuredClone(missing));
+  const design = builtinTemplates().length ? activeDesign() : null;
+  state.templates.push(...structuredClone(missing).map((t) => (design ? { ...t, imageKey: design } : t)));
   save();
   renderCatalog();
   toast(`Вернула ${missing.length} ${plural(missing.length, 'готовый шаблон', 'готовых шаблона', 'готовых шаблонов')}`);

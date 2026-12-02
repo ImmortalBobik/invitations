@@ -28,10 +28,22 @@ Five templates come built in, rebuilt from the couple's invitation design:
 | Deutsch · du | informal German, one guest |
 | Deutsch · ihr | informal German, couples and families |
 
-The background (`templates/floral.jpg`) is the original card with all text removed. The text is
-drawn by the app (`js/builtin.js`), so it stays sharp and every line can be changed in the
-template editor under **Текст приглашения**. If one is deleted, **Вернуть готовые шаблоны** in
+The text is drawn by the app (`js/builtin.js`), so it stays sharp and every line can be changed in
+the template editor under **Текст приглашения**. If one is deleted, **Вернуть готовые шаблоны** in
 the catalogue brings it back.
+
+**Оформление**, above the templates, switches the background of all ready-made templates at once.
+Finished invitations are 1800 × 2532 px with any of them.
+
+| Design | Picture |
+| --- | --- |
+| Оригинал | `templates/floral.jpg`: the original card with the text removed. Only a 300 px copy of it existed, so it was upscaled with Real-ESRGAN (a mix of the x4plus and x4plus-anime models) |
+| Бохо, Зеркально, Гирлянда, Эвкалипт | Drawn from scratch by `tools/backgrounds.py` in the same style: pampas, dried palm fans, garden roses, orchids, coral fern, eucalyptus |
+
+To change or add a drawn design, edit `tools/backgrounds.py` and run `python tools/backgrounds.py`
+(needs `pip install playwright pillow` and Chrome or Edge). It rewrites the JPGs in `templates/`
+and the previews in `templates/thumbs/`, and reports whether anything ended up where the text goes.
+New designs also need an entry in `BACKGROUNDS` in `js/builtin.js`.
 
 ## Guest list links
 
@@ -90,7 +102,8 @@ site data erases everything.
 | `js/editor.js` | Template editor (name frame, fonts, colours, fitting limits) |
 | `js/fixer.js` | "Поправить" dialog for a single invitation |
 | `js/render.js` | Background analysis, name fitting, drawing |
-| `js/builtin.js`, `templates/` | Ready-made templates: text layers and the floral background |
+| `js/builtin.js`, `templates/` | Ready-made templates: text layers, backgrounds and their previews |
+| `tools/backgrounds.py` | Draws the floral backgrounds (SVG, rendered to JPG) |
 | `js/guests.js` | List parsing, Word import, он/она/пара guessing |
 | `js/store.js` | IndexedDB storage |
 | `serve.js` | Tiny local static server |

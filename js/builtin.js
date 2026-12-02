@@ -1,9 +1,20 @@
-// Ready-made templates rebuilt from the couple's invitation design: the floral
-// background is the original picture with all text removed; the text is drawn
+// Ready-made templates rebuilt from the couple's invitation design. The text is drawn
 // by the app so it stays crisp and can be edited in the template editor.
 export const BUILTIN_VERSION = 1;
 
 const BG = 'url:templates/floral.jpg';
+
+// Backgrounds for the ready-made templates; the catalogue's "Оформление" row switches
+// between them. All keep the middle of the card free, so the text layers below fit every
+// one. floral.jpg is the original card with the text removed, AI-upscaled from a small
+// copy; the others are drawn by tools/backgrounds.py.
+export const BACKGROUNDS = [
+  { key: BG, title: 'Оригинал', thumb: 'templates/thumbs/floral.jpg' },
+  { key: 'url:templates/boho.jpg', title: 'Бохо', thumb: 'templates/thumbs/boho.jpg' },
+  { key: 'url:templates/mirror.jpg', title: 'Зеркально', thumb: 'templates/thumbs/mirror.jpg' },
+  { key: 'url:templates/garland.jpg', title: 'Гирлянда', thumb: 'templates/thumbs/garland.jpg' },
+  { key: 'url:templates/eucalyptus.jpg', title: 'Эвкалипт', thumb: 'templates/thumbs/eucalyptus.jpg' },
+];
 const OLIVE = '#7d8150';
 const MAUVE = '#b08a78';
 const INK = '#4a4a47';
